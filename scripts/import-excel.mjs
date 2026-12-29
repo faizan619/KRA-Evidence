@@ -6,13 +6,13 @@
 //   - rows already here (same data) are skipped, so it is safe to run again
 //   - only rows dated in the current KRA year (April to March) are imported
 //   - every imported row gets a "create" line in its edit history
-import "dotenv/config";
+import { args, dbOptions } from "./db-env.mjs";
 import ExcelJS from "exceljs";
 import mysql from "mysql2/promise";
 import { FORMS, allowedForms, kraYearOf, kraYearRange, summaryColumns, todayIso } from "../src/lib/forms.js";
 import { describeErrors, fingerprint, looseKey, readWorkbook } from "../src/lib/excelImport.js";
 
-const [file, rawEmail, flag] = process.argv.slice(2);
+const [file, rawEmail, flag] = args;
 const commit = flag === "--commit";
 if (!file || !rawEmail) {
   console.error('Usage: npm run import-excel -- "<file.xlsx>" email@company.com [--commit]');
@@ -21,7 +21,7 @@ if (!file || !rawEmail) {
 
 const parse = (v) => (typeof v === "string" ? JSON.parse(v) : v ?? {});
 
-const connection = await mysql.createConnection({ uri: process.env.DATABASE_URL, ssl: { rejectUnauthorized: true }, timezone: "Z" });
+const connection = await mysql.createConnection(dbOptions());
 try {
   const email = rawEmail.trim().toLowerCase();
   const [[user]] = await connection.query("SELECT id, name FROM users WHERE email = ?", [email]);

@@ -1,15 +1,15 @@
 // npm run create-admin -- "Full Name" email@company.com [template name]
 // Creates the first admin (or makes an existing user admin) with a random
 // temporary password, printed once. They must change it at first login.
-import "dotenv/config";
+import { args, dbOptions } from "./db-env.mjs";
 import { randomBytes } from "node:crypto";
 import mysql from "mysql2/promise";
 import { hashPassword } from "../src/server/password.js";
 
-const [name, rawEmail, templateName] = process.argv.slice(2);
+const [name, rawEmail, templateName] = args;
 const email = rawEmail?.trim().toLowerCase();
 if (!name || !email || !email.includes("@")) {
-  console.error('Usage: npm run create-admin -- "Full Name" email@company.com ["Preset name"]');
+  console.error('Usage: npm run create-admin -- "Full Name" email@company.com ["Preset name"] [--prod]');
   process.exit(1);
 }
 
@@ -18,7 +18,7 @@ function kraYear(date = new Date()) {
   return `${start}-${String((start + 1) % 100).padStart(2, "0")}`;
 }
 
-const connection = await mysql.createConnection({ uri: process.env.DATABASE_URL, ssl: { rejectUnauthorized: true }, timezone: "Z" });
+const connection = await mysql.createConnection(dbOptions());
 try {
   const password = randomBytes(9).toString("base64url");
   const hash = await hashPassword(password);

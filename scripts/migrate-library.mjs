@@ -2,11 +2,11 @@
 // - links every existing preset point to its KPI library entry
 // - renames the two first presets and adds Affan's preset.
 // Entries are not touched.
-import "dotenv/config";
+import { dbOptions } from "./db-env.mjs";
 import mysql from "mysql2/promise";
 import { PRESETS, expandPreset, matchPoint, evidenceOf } from "../src/lib/kpiLibrary.js";
 
-const db = await mysql.createConnection({ uri: process.env.DATABASE_URL, ssl: { rejectUnauthorized: true }, timezone: "Z" });
+const db = await mysql.createConnection(dbOptions());
 try {
   await db.beginTransaction();
   const renames = [["Software Developer", PRESETS[0]], ["Developer (Ashwin's KRA)", PRESETS[1]]];

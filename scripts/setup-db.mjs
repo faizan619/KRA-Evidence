@@ -1,26 +1,44 @@
 // npm run db:setup
 // Creates the tables (database/schema.sql, safe to re-run) and, the first time,
 // adds the KRA templates from src/lib/seedTemplates.js.
-import "dotenv/config";
+import { dbOptions } from "./db-env.mjs";
 import { readFile } from "node:fs/promises";
 import mysql from "mysql2/promise";
 import { SEED_TEMPLATES } from "../src/lib/seedTemplates.js";
 
-if (!process.env.DATABASE_URL) {
-  console.error("DATABASE_URL is missing. Copy .env.example to .env and fill it in.");
+// Connect without a database first, so it can be created when missing
+// (a fresh local MySQL has no kra_record yet).
+const url = new URL(process.env.DATABASE_URL);
+const dbName = decodeURIComponent(url.pathname.slice(1));
+if (!/^[A-Za-z0-9_]+$/.test(dbName)) {
+  console.error("DATABASE_URL must end with a database name, e.g. …/kra_record");
   process.exit(1);
 }
-
-const connection = await mysql.createConnection({
-  uri: process.env.DATABASE_URL,
-  ssl: { rejectUnauthorized: true },
-  timezone: "Z",
-  multipleStatements: true,
-});
+url.pathname = "/";
+const connection = await mysql.createConnection(dbOptions({ uri: url.toString(), multipleStatements: true }));
+await connection.query(`CREATE DATABASE IF NOT EXISTS \`${dbName}\``);
+await connection.query(`USE \`${dbName}\``);
 
 try {
-  const sql = await readFile(new URL("../database/schema.sql", import.meta.url), "utf8");
+  let sql = await readFile(new URL("../database/schema.sql", import.meta.url), "utf8");
+  // "ADD COLUMN IF NOT EXISTS" works on TiDB but not on MySQL: run those
+  // separately, only when the column is missing.
+  const addColumns = [];
+  sql = sql.replace(/ALTER TABLE (\w+) ADD COLUMN IF NOT EXISTS (\w+) ([^;]+);/g, (_m, table, column, type) => {
+    addColumns.push({ table, column, type });
+    return "";
+  });
   await connection.query(sql);
+  for (const { table, column, type } of addColumns) {
+    const [[{ n }]] = await connection.query(
+      "SELECT COUNT(*) AS n FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ? AND column_name = ?",
+      [table, column]
+    );
+    if (Number(n) === 0) {
+      await connection.query(`ALTER TABLE \`${table}\` ADD COLUMN \`${column}\` ${type}`);
+      console.log(`✓ Added ${table}.${column}`);
+    }
+  }
   console.log("✓ Tables are up to date");
 
   const [[{ n }]] = await connection.query("SELECT COUNT(*) AS n FROM templates");
