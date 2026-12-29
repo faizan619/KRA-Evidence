@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { FORMS, LIMITS, MAX_YEAR, MIN_YEAR, formatDate, isHttpUrl, kraYearOf, kraYearRange, sheetColumns, validateEntry, worklogTiming } from "@/lib/forms";
 import { toneFor } from "@/lib/tones";
 import { entryGaps } from "@/lib/gaps";
+import { normalizeDate } from "@/lib/excelImport";
 import { useCsrf } from "./Csrf";
 import Icon from "./Icon";
 
@@ -25,13 +26,25 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 function focusCell(id, key) {
   setTimeout(() => document.querySelector(`[data-cell="${id}:${key}"]`)?.focus(), 0);
 }
+const cellOf = (el) => {
+  const [id, ...key] = el.dataset.cell.split(":");
+  return { id: Number(id), key: key.join(":") };
+};
+// Text copied from Excel or this grid: rows by line, cells by tab.
+const parseClip = (text) => {
+  const lines = text.replace(/\r\n?/g, "\n").replace(/\n$/, "").split("\n");
+  return lines.map((l) => l.split("\t"));
+};
 
 // One form shown like its tab in the KRA Excel sheet: same columns (incl. the
 // grey auto columns), frozen navy header, row numbers, gridlines.
 // Click (or Enter/F2 on) a cell to edit it; the change is saved when you click
 // outside, press Enter, or stop typing for a moment, and a toast confirms it
 // with an Undo. The ⋯ next to a row number opens Open / Duplicate / History /
-// Delete. `today` comes from the server so the first render matches.
+// Delete. Drag (or Shift+click / Shift+arrows) to select a block of cells:
+// Ctrl+D fills the top value down, Ctrl+V pastes into every selected cell,
+// Ctrl+C copies, like Excel. `today` comes from the server so the first
+// render matches.
 //   total    all rows of this form this KRA year (rows may be capped)
 //   outside  [{ year, count, last }] rows of this form dated in other KRA years
 //   inKra    false when the form was removed from the KRA (rows kept, no new rows)
@@ -59,6 +72,8 @@ export default function SheetGrid({ kind, rows, total = rows.length, types, toda
   const toastSeq = useRef(0);
   const queues = useRef({}); // rowId -> last save promise (saves of one row go one after another)
   const pending = useRef({}); // rowId -> patches not answered yet
+  const dragging = useRef(false);
+  const [sel, setSel] = useState(null); // { a, b }: corner cells { id, key } of the selected block
 
   // Fresh rows from the server: drop the local overlay, except rows still saving.
   if (seenRows !== rows) {
@@ -131,7 +146,7 @@ export default function SheetGrid({ kind, rows, total = rows.length, types, toda
   // Saves a change of one row. Saves of the same row are sent one after the
   // other; the server's reply (the saved data) replaces what is shown. If it
   // fails, every changed cell goes back to its old value.
-  function save(row, n, patch, { label, undo = false, moved = null } = {}) {
+  function save(row, n, patch, { label, undo = false, moved = null, quiet = false, refresh = true } = {}) {
     const id = row.id;
     const before = dataOf(row);
     const back = Object.fromEntries(Object.keys(patch).map((k) => [k, before[k] ?? ""]));
@@ -154,13 +169,14 @@ export default function SheetGrid({ kind, rows, total = rows.length, types, toda
     };
     const job = (queues.current[id] ?? Promise.resolve()).then(send);
     queues.current[id] = job;
-    job.then(({ body, offline }) => {
+    return job.then(({ body, offline }) => {
       pending.current[id] = (pending.current[id] ?? []).filter((p) => p !== patch);
       const later = Object.assign({}, ...pending.current[id]); // newer changes still on their way
       if (body?.ok) {
         setEdits((e) => ({ ...e, [id]: { ...(e[id] ?? {}), ...(body.data ?? patch), ...later } }));
         const alsoEnd = patch.actual_end && label !== labelOf("actual_end") ? " and Actual end date" : "";
-        if (undo) toast("ok", `Undone · row ${n}`);
+        if (quiet) { /* the caller reports */ }
+        else if (undo) toast("ok", `Undone · row ${n}`);
         else if (body.unchanged) toast("ok", `No change · row ${n}`);
         else {
           const actions = [{ label: "Undo", run: () => save(row, n, back, { label, undo: true }) }];
@@ -169,13 +185,14 @@ export default function SheetGrid({ kind, rows, total = rows.length, types, toda
         }
       } else {
         setEdits((e) => ({ ...e, [id]: { ...(e[id] ?? {}), ...back, ...later } }));
-        toast("bad", offline ? "No network: the change was not saved." : `Row ${n}: ${firstError(body)}. Not saved.`);
+        if (!quiet) toast("bad", offline ? "No network: the change was not saved." : `Row ${n}: ${firstError(body)}. Not saved.`);
       }
       setSaving((s) => {
         const i = s.indexOf(tag);
         return i < 0 ? s : [...s.slice(0, i), ...s.slice(i + 1)];
       });
-      router.refresh();
+      if (refresh) router.refresh();
+      return body?.ok ? null : offline ? "no network" : firstError(body);
     });
   }
 
@@ -265,6 +282,15 @@ export default function SheetGrid({ kind, rows, total = rows.length, types, toda
       else startEdit(row, c, n);
       return;
     }
+    if (e.shiftKey && e.key.startsWith("Arrow")) {
+      e.preventDefault();
+      const a = sel?.a ?? { id: row.id, key: c.key };
+      const end = sel?.b ?? a;
+      const i = Math.max(0, Math.min(visible.length - 1, (rowAt.get(end.id) ?? 0) + (e.key === "ArrowDown") - (e.key === "ArrowUp")));
+      const j = Math.max(0, Math.min(cols.length - 1, colAt(end.key) + (e.key === "ArrowRight") - (e.key === "ArrowLeft")));
+      setSel({ a, b: { id: visible[i].id, key: cols[j].key } });
+      return;
+    }
     const td = e.currentTarget;
     const tr = td.parentElement;
     const at = [...tr.children].indexOf(td);
@@ -277,7 +303,179 @@ export default function SheetGrid({ kind, rows, total = rows.length, types, toda
     if (next?.dataset?.cell) {
       e.preventDefault();
       next.focus();
+      const cell = cellOf(next);
+      setSel({ a: cell, b: cell });
     }
+  }
+
+  // The selected block as row/column positions in what is shown, or null.
+  const rowAt = new Map(visible.map((r, i) => [r.id, i]));
+  const colAt = (key) => cols.findIndex((c) => c.key === key);
+  const rect = (() => {
+    if (!sel) return null;
+    const r1 = rowAt.get(sel.a.id), r2 = rowAt.get(sel.b.id), c1 = colAt(sel.a.key), c2 = colAt(sel.b.key);
+    if (r1 === undefined || r2 === undefined || c1 < 0 || c2 < 0) return null;
+    return { top: Math.min(r1, r2), bottom: Math.max(r1, r2), left: Math.min(c1, c2), right: Math.max(c1, c2) };
+  })();
+  const selCount = rect ? (rect.bottom - rect.top + 1) * (rect.right - rect.left + 1) : 0;
+  const multi = selCount > 1;
+  const inSel = (i, j) => multi && i >= rect.top && i <= rect.bottom && j >= rect.left && j <= rect.right;
+
+  // A pasted value made to fit the column (dates as yyyy-mm-dd, list values
+  // spelled like the list).
+  function fit(c, row, value) {
+    const v = String(value ?? "").trim();
+    if (c.type === "date") return v ? normalizeDate(v) : "";
+    if (c.type === "select") {
+      const low = v.toLowerCase();
+      return optionsFor(c, row).find((o) => o.toLowerCase() === low) ?? v;
+    }
+    return v;
+  }
+
+  // Saves many cells at once (fill down, paste): one patch per row, checked
+  // with the same rules first, then one message with one Undo for all of it.
+  // cells: [{ i, j, value }] positions in `visible` / `cols` (undo passes
+  // { row, n, j, value }: the rows may have moved since).
+  async function applyCells(cells, verb, { undo = false } = {}) {
+    const byRow = new Map();
+    for (const { i, j, value, ...given } of cells) {
+      const row = given.row ?? visible[i], c = cols[j];
+      if (!row || !c || AUTO_KEYS.has(c.key)) continue;
+      const v = undo ? value : fit(c, row, value);
+      if (!undo && v === String(dataOf(row)[c.key] ?? "")) continue;
+      const entry = byRow.get(row.id) ?? { row, n: given.n ?? i + 2, patch: {} };
+      entry.patch[c.key] = v;
+      byRow.set(row.id, entry);
+    }
+    const jobs = [];
+    const problems = [];
+    let moves = 0;
+    for (const job of byRow.values()) {
+      const { row, patch } = job;
+      if (!undo && kind === "worklog" && patch[form.statusField] === "Completed" && !dataOf(row).actual_end) patch.actual_end = today;
+      const problem = problemFor(row, patch);
+      if (problem) { problems.push(`row ${job.n}: ${problem}`); continue; }
+      const d = patch[form.dateField];
+      if (d && kraYearOf(d) !== year) moves++;
+      jobs.push(job);
+    }
+    if (!jobs.length) {
+      toast(problems.length ? "bad" : "ok", problems.length ? `Nothing ${verb}. ${problems[0]}${problems.length > 1 ? ` (+${problems.length - 1} more)` : ""}` : "Nothing to change: those cells already have that value.");
+      return;
+    }
+    if (moves && !confirm(`${plural(moves, "row")} will get a date in another KRA year and leave this ${year} sheet. Go ahead?`)) return;
+
+    const labels = [...new Set(jobs.flatMap((j) => Object.keys(j.patch)))].filter((k) => k !== "actual_end" || jobs.every((j) => !j.patch[form.statusField]));
+    const what = labels.length === 1 ? (cols.find((c) => c.key === labels[0])?.label ?? labelOf(labels[0])) : "cells";
+    const backs = jobs.map(({ row, n, patch }) => {
+      const before = dataOf(row);
+      return { row, n, back: Object.fromEntries(Object.keys(patch).map((k) => [k, String(before[k] ?? "")])) };
+    });
+    const results = await Promise.all(jobs.map(({ row, n, patch }) => save(row, n, patch, { label: what, quiet: true, refresh: false })));
+    router.refresh();
+    const failed = results.map((r, k) => r && `row ${jobs[k].n}: ${r}`).filter(Boolean);
+    const done = jobs.length - failed.length;
+    const skipped = [...problems, ...failed];
+    const undoCells = backs.filter((_, k) => !results[k]).flatMap(({ row, n, back }) => Object.entries(back).map(([key, value]) => ({ row, n, j: colAt(key), value })).filter((x) => x.j >= 0));
+    if (done) {
+      toast(skipped.length ? "bad" : "ok",
+        undo ? `Undone · ${plural(done, "row")}` : `${verb[0].toUpperCase()}${verb.slice(1)} ${what} in ${plural(done, "row")}${skipped.length ? ` · ${skipped.length} not saved (${skipped[0]})` : ""}`,
+        undo ? [] : [{ label: "Undo", run: () => applyCells(undoCells, "restored", { undo: true }) }]);
+    } else {
+      toast("bad", `Nothing ${verb}. ${skipped[0]}${skipped.length > 1 ? ` (+${skipped.length - 1} more)` : ""}`);
+    }
+  }
+
+  // Ctrl+D: the top cell of each selected column goes into the cells below it.
+  function fillDown() {
+    if (!rect || rect.bottom === rect.top) {
+      toast("ok", "Select the cell with the value and the cells below it (drag, or Shift+click), then press Ctrl+D.");
+      return;
+    }
+    const cells = [];
+    for (let j = rect.left; j <= rect.right; j++) {
+      if (AUTO_KEYS.has(cols[j].key)) continue;
+      const value = String(dataOf(visible[rect.top])[cols[j].key] ?? "");
+      for (let i = rect.top + 1; i <= rect.bottom; i++) cells.push({ i, j, value });
+    }
+    applyCells(cells, "filled");
+  }
+
+  // Ctrl+V: one copied value goes into every selected cell; a block copied
+  // from Excel goes in from the top-left selected cell.
+  function pasteText(text) {
+    if (!rect) return;
+    let grid = parseClip(text);
+    const height = rect.bottom - rect.top + 1;
+    // Text with line breaks but no tabs is one value, unless it matches the
+    // selected rows one per line.
+    if (!text.includes("\t") && grid.length > 1 && grid.length !== height) grid = [[text.trim()]];
+    const cells = [];
+    if (grid.length === 1 && grid[0].length === 1) {
+      for (let i = rect.top; i <= rect.bottom; i++) for (let j = rect.left; j <= rect.right; j++) cells.push({ i, j, value: grid[0][0] });
+    } else {
+      grid.forEach((line, di) => line.forEach((value, dj) => {
+        const i = rect.top + di, j = rect.left + dj;
+        if (i < visible.length && j < cols.length) cells.push({ i, j, value });
+      }));
+    }
+    applyCells(cells, "pasted");
+  }
+
+  function copyText() {
+    if (!rect) return "";
+    const lines = [];
+    for (let i = rect.top; i <= rect.bottom; i++) {
+      const line = [];
+      for (let j = rect.left; j <= rect.right; j++) line.push(String(valueOf(visible[i], cols[j].key)).replace(/[\t\n]+/g, " "));
+      lines.push(line.join("\t"));
+    }
+    return lines.join("\n");
+  }
+
+  const typingIn = (e) => editRef.current || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
+  function onGridKey(e) {
+    if (typingIn(e)) return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "d") {
+      e.preventDefault();
+      fillDown();
+    } else if (e.key === "Escape" && sel) {
+      setSel(null);
+    }
+  }
+  function onGridPaste(e) {
+    if (typingIn(e) || !rect) return;
+    e.preventDefault();
+    pasteText(e.clipboardData.getData("text/plain"));
+  }
+  function onGridCopy(e) {
+    if (typingIn(e) || !rect || window.getSelection()?.toString()) return;
+    e.preventDefault();
+    e.clipboardData.setData("text/plain", copyText());
+  }
+
+  // Mouse: press on a cell and drag to select; Shift+click extends.
+  function onCellDown(e, row, c) {
+    if (e.button !== 0 || e.target.closest("a,select,button,input,textarea")) return;
+    const cell = { id: row.id, key: c.key };
+    const from = sel?.a ?? (editRef.current && { id: editRef.current.id, key: editRef.current.key });
+    if (e.shiftKey && from) {
+      e.preventDefault();
+      if (!finish()) return;
+      setSel({ a: from, b: cell });
+      focusCell(from.id, from.key);
+      return;
+    }
+    setSel({ a: cell, b: cell });
+    dragging.current = true;
+    window.addEventListener("mouseup", () => { dragging.current = false; }, { once: true });
+  }
+  function onCellEnter(row, c) {
+    if (!dragging.current) return;
+    if (editRef.current && !finish()) return;
+    setSel((s) => s && { a: s.a, b: { id: row.id, key: c.key } });
+    window.getSelection()?.removeAllRanges();
   }
 
   async function removeRow(row, n) {
@@ -441,7 +639,7 @@ export default function SheetGrid({ kind, rows, total = rows.length, types, toda
       )}
 
       {/* Grid */}
-      <div className="max-h-[calc(100dvh-19rem)] overflow-auto bg-white md:max-h-[calc(100dvh-14rem)]">
+      <div className="max-h-[calc(100dvh-19rem)] overflow-auto bg-white md:max-h-[calc(100dvh-14rem)]" onKeyDown={onGridKey} onPaste={onGridPaste} onCopy={onGridCopy}>
         <table role="grid" aria-label={`${form.label} sheet`} aria-rowcount={visible.length + 1} className="border-separate border-spacing-0 text-xs text-gray-900" style={{ minWidth: "100%" }}>
           <thead>
             {/* Column letters, like Excel */}
@@ -499,8 +697,9 @@ export default function SheetGrid({ kind, rows, total = rows.length, types, toda
                       </button>
                     </div>
                   </th>
-                  {cols.map((c) => {
+                  {cols.map((c, j) => {
                     const isEditing = rowActive && editing.key === c.key;
+                    const picked = !isEditing && inSel(i, j);
                     const auto = AUTO_KEYS.has(c.key);
                     const isSaving = saving.includes(`${row.id}:${c.key}`);
                     const gap = !isEditing && gaps[c.key];
@@ -510,12 +709,17 @@ export default function SheetGrid({ kind, rows, total = rows.length, types, toda
                         key={c.key}
                         data-cell={`${row.id}:${c.key}`}
                         tabIndex={auto || c.key === form.statusField ? -1 : 0}
-                        onClick={() => startEdit(row, c, n)}
+                        onMouseDown={(e) => onCellDown(e, row, c)}
+                        onMouseEnter={() => onCellEnter(row, c)}
+                        onClick={(e) => { if (!e.shiftKey && !multi) startEdit(row, c, n); }}
+                        aria-selected={picked || undefined}
                         onKeyDown={(e) => onCellKey(e, row, c, n)}
                         style={{ width: px(c), minWidth: px(c), maxWidth: px(c) }}
                         title={auto ? "Worked out automatically" : gap ? `Your TL needs this: ${gap.why}` : undefined}
                         className={`relative border-r border-b border-[#e1e1e1] align-top break-words focus:outline-2 focus:-outline-offset-2 focus:outline-[#217346] ${sticky} ${isEditing ? "p-0" : "px-1.5 py-1"} ${
-                          auto
+                          picked
+                            ? `cursor-cell bg-[#cfe0f3] ${auto ? "text-center" : ""}`
+                          : auto
                             ? `${(c.key === "_ontime" && ON_TIME_FILL[valueOf(row, c.key)]) || "bg-[#f2f2f2]"} cursor-default text-center`
                             : gap
                               ? `cursor-cell ${GAP_FILL}`
@@ -564,7 +768,15 @@ export default function SheetGrid({ kind, rows, total = rows.length, types, toda
           )}
           <span className="text-gray-500"> · KRA {year}</span>
         </span>
-        <span className="hidden sm:inline">Click a cell (or Enter) to edit · Enter or click outside to save · Esc undoes · ⋯ for row actions</span>
+        {multi ? (
+          <span className="hidden items-center gap-2 sm:inline-flex">
+            {selCount} cells selected · Ctrl+D fills down · Ctrl+V pastes into all
+            <button type="button" onClick={fillDown} disabled={rect.bottom === rect.top} className="rounded border border-gray-300 bg-white px-2 py-0.5 font-medium text-gray-800 hover:bg-gray-50 disabled:opacity-50">Fill down</button>
+            <button type="button" onClick={() => setSel(null)} className="text-gray-500 underline">Clear</button>
+          </span>
+        ) : (
+          <span className="hidden sm:inline">Click a cell to edit · drag or Shift+click to select cells, then Ctrl+D to fill down · ⋯ for row actions</span>
+        )}
         <span className="sm:hidden">Tap a cell to edit · tap the row number for the full form</span>
       </div>
 
