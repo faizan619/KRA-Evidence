@@ -175,7 +175,7 @@ export default function KraBuilder({ initial, presets = [], action, hidden = {},
   );
 
   function confirmDropped(e) {
-    if (dropped.length && !confirm(`${self ? "You have" : "They have"} ${droppedText} this year. That form is no longer in the KRA, so ${dropped.length === 1 ? "it" : "they"} won't show in the sheets or the Excel file. The entries are kept. Save anyway?`)) e.preventDefault();
+    if (dropped.length && !confirm(`${self ? "You have" : "They have"} ${droppedText} this year. That form is no longer in the KRA, so ${dropped.length === 1 ? "it" : "they"} will no longer count towards the KRA. The entries are kept and still show in a "not in KRA" sheet tab and in the Excel file. Save anyway?`)) e.preventDefault();
   }
 
   return (
@@ -427,7 +427,7 @@ export default function KraBuilder({ initial, presets = [], action, hidden = {},
 
           {dropped.length > 0 && (
             <p role="status" className="rounded-xl bg-amber-50 p-3 text-xs text-amber-900">
-              <b>Heads up:</b> {droppedText} this year {dropped.length === 1 ? "is" : "are"} in a form that&apos;s no longer in this KRA. They&apos;re kept, but won&apos;t show in the sheets or the Excel file.
+              <b>Heads up:</b> {droppedText} this year {dropped.length === 1 ? "is" : "are"} in a form that&apos;s no longer in this KRA. They&apos;re kept and still show in a &ldquo;not in KRA&rdquo; sheet tab and the Excel file, but no longer count towards the KRA.
             </p>
           )}
 

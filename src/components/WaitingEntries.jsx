@@ -58,7 +58,18 @@ export default function WaitingEntries() {
   }
   function onFix(event, item) {
     if (item.entryId && !item.gone) {
-      sessionStorage.setItem(fixKey(userId, item.entryId), JSON.stringify(item.data ?? {}));
+      // Only the fields the user changed offline (compared with the data the
+      // edit started from), so changes made elsewhere since are kept.
+      const data = item.data ?? {};
+      const base = item.base && typeof item.base === "object" ? item.base : null;
+      const changed = base
+        ? Object.fromEntries(
+            [...new Set([...Object.keys(data), ...Object.keys(base)])]
+              .filter((k) => (data[k] ?? "") !== (base[k] ?? ""))
+              .map((k) => [k, data[k] ?? ""])
+          )
+        : data;
+      sessionStorage.setItem(fixKey(userId, item.entryId), JSON.stringify(changed));
     } else if (!toDraft(userId, item)) {
       event.preventDefault();
       return;

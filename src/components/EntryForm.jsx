@@ -45,9 +45,11 @@ function focusField(key) {
 // saved draft. fix = field to jump to on open (from "Fill in" on the dashboard).
 // year = the current KRA year (from the server), for the "other KRA year" hint.
 // defaultDate = main date for a new entry (e.g. from the calendar's "+").
+// prefilled = a new entry started from a link with ?title= (a WorkMate task):
+// like copied, it skips the saved draft.
 // doneHref = where to go after saving (default: the form's sheet).
 export default function EntryForm({
-  kind, types, projects = [], initial = null, entryId = null, cancelHref, cancelLabel = "Cancel", copied = false, fix = null,
+  kind, types, projects = [], initial = null, entryId = null, cancelHref, cancelLabel = "Cancel", copied = false, prefilled = false, fix = null,
   year = null, defaultDate = null, doneHref = null, sheetHref = null,
 }) {
   const form = FORMS[kind];
@@ -93,7 +95,7 @@ export default function EntryForm({
       } catch {}
       return;
     }
-    if (copied) return;
+    if (copied || prefilled) return;
     try {
       const draft = JSON.parse(localStorage.getItem(draftKey) || "null");
       const fresh = initialValues(form, null);
@@ -103,7 +105,7 @@ export default function EntryForm({
         setDraftRestored(true);
       }
     } catch {}
-  }, [draftKey, entryId, form, copied, userId, defaultDate]);
+  }, [draftKey, entryId, form, copied, prefilled, userId, defaultDate]);
 
   // Opened from "Fill in": go straight to the missing field.
   useEffect(() => {
@@ -318,6 +320,7 @@ export default function EntryForm({
         </div>
       )}
       {copied && <p className="rounded-xl bg-blue-50 px-3 py-2 text-sm text-blue-800">Copied from an earlier entry. Dates, status and proof are reset: check them and Save.</p>}
+      {prefilled && <p className="rounded-xl bg-blue-50 px-3 py-2 text-sm text-blue-800">Started from your WorkMate task. Add the details and Save.</p>}
       {gaps.length > 0 && (
         <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-900">
           <p className="font-medium">Your TL still needs {gaps.length === 1 ? "this" : `these ${gaps.length}`} to validate it:</p>
