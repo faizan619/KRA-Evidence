@@ -287,7 +287,7 @@ export default async function Dashboard({ searchParams }) {
     <>
       <PageHeader
         title={viewingOther ? subject.name : `Hi, ${ctx.user.name.split(" ")[0]} 👋`}
-        subtitle={`${kra.name} · KRA year ${ctx.year}${viewingOther ? " · read-only" : ""}`}
+        subtitle={`KRA year ${ctx.year}${viewingOther ? " · read-only" : ""}`}
         actions={
           !viewingOther && (
             <>

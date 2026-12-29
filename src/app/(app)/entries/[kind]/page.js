@@ -35,15 +35,16 @@ export default async function SheetPage({ params, searchParams }) {
   if (!summary && !isFormKey(kind)) notFound();
   const { user, year, kra } = await pageContext();
   const forms = allowedForms(kra.points);
-  const counts = await countByKind(user.id, year);
+  // All three reads at once (one round trip instead of two).
+  const [counts, rows, outside] = await Promise.all([
+    countByKind(user.id, year),
+    listEntries(user.id, year, summary ? { limit: null } : { kind }),
+    summary ? [] : otherYears(user.id, kind, year),
+  ]);
   const extra = FORM_KEYS.filter((k) => !forms.includes(k) && counts[k] > 0);
   if (!summary && !forms.includes(kind) && !extra.includes(kind)) notFound();
   const inKra = summary || forms.includes(kind);
   const today = todayIso();
-  const [rows, outside] = await Promise.all([
-    listEntries(user.id, year, summary ? { limit: null } : { kind }),
-    summary ? [] : otherYears(user.id, kind, year),
-  ]);
   const sp = (await searchParams) ?? {};
   const saved = sp.saved;
   const typeField = FORMS[kind]?.typeField;

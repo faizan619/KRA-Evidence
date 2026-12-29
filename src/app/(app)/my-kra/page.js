@@ -45,7 +45,7 @@ export default async function MyKraPage({ searchParams }) {
       <>
         <PageHeader
           title={title}
-          subtitle={`${oldYear ? `Last year's KRA (${oldYear}), still in use in ${year}` : `KRA year ${year}`} · ${kra.personal ? "own KRA" : `preset "${kra.name}"`}`}
+          subtitle={oldYear ? `Last year's KRA (${oldYear}), still in use in ${year}` : `KRA year ${year}`}
           back={self ? undefined : `/admin/users/${subject.id}`}
         />
         {sp.saved && <p role="status" className="mb-4 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">✓ Saved. {self ? "Your" : "Their"} forms, dashboard and Excel now follow this KRA.</p>}
@@ -60,7 +60,8 @@ export default async function MyKraPage({ searchParams }) {
   }
 
   // Entries per form this year, so the builder can warn before a form with entries is removed.
-  const [presetRows, entryCounts] = await Promise.all([listPresets(), kra ? countByKind(subject.id, year) : {}]);
+  // Preset names are for admins only (they can name colleagues); staff paste or build their KRA.
+  const [presetRows, entryCounts] = await Promise.all([me.role === "admin" ? listPresets() : [], kra ? countByKind(subject.id, year) : {}]);
   const presets = (await Promise.all(presetRows.map((p) => loadTemplate(p.id)))).filter(Boolean).map((t) => ({ id: t.id, ...strip(t) }));
   return (
     <>
@@ -71,7 +72,7 @@ export default async function MyKraPage({ searchParams }) {
         actions={!setup && <Link href={base} className="btn-secondary">Cancel</Link>}
       />
       <KraBuilder
-        initial={kra ? strip(kra) : { name: "", description: "", sections: [] }}
+        initial={kra ? { ...strip(kra), name: "", description: "" } : { name: "", description: "", sections: [] }}
         presets={presets}
         action={saveMyKra}
         hidden={{ user_id: subject.id, setup: setup && self ? "1" : "0" }}

@@ -15,11 +15,11 @@ export default async function EditEntryPage({ params, searchParams }) {
   const { kind, id } = await params;
   if (!isFormKey(kind) || !/^\d{1,15}$/.test(id)) notFound();
   const { user, year, kra } = await pageContext();
-  const entry = await getEntry(user.id, Number(id));
+  // The entry, project names and history load at the same time.
+  const [entry, projects, history] = await Promise.all([getEntry(user.id, Number(id)), projectsOf(user.id), entryHistory(user.id, Number(id))]);
   if (!entry || entry.kind !== kind) notFound();
   const fix = (await searchParams)?.fix;
   const fixKey = FORMS[kind].fields.some((f) => f.key === fix) ? fix : null;
-  const [projects, history] = await Promise.all([projectsOf(user.id), entryHistory(user.id, entry.id)]);
   // A form dropped from the KRA has no sheet: go back to the dashboard instead.
   const inKra = allowedForms(kra.points).includes(kind);
   const sheet = inKra ? `/entries/${kind}` : "/dashboard";

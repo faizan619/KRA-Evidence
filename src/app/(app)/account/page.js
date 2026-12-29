@@ -36,8 +36,7 @@ export default async function AccountPage({ searchParams }) {
   const first = Boolean(user.must_change_password);
   const signedOut = (await searchParams)?.signedout;
   const year = kraYearOf(todayIso());
-  const kra = first ? null : await loadUserKra(user.id, year);
-  const otherDevices = await countOtherSessions(user.id);
+  const [kra, otherDevices] = await Promise.all([first ? null : loadUserKra(user.id, year), countOtherSessions(user.id)]);
   const isAdmin = user.role === "admin";
 
   return (

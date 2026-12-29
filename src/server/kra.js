@@ -13,16 +13,18 @@ function parsePoint(row) {
   return { ...row, types: json(row.types) ?? null };
 }
 
+// The three reads run at the same time (one round trip to the database, not three).
 export async function loadTemplate(templateId) {
-  const template = await queryOne("SELECT id, name, description, owner_user_id FROM templates WHERE id = ?", [templateId]);
-  if (!template) return null;
-  const sections = await query("SELECT id, name, weight, position FROM template_sections WHERE template_id = ? ORDER BY position, id", [templateId]);
-  const points = (
-    await query(
+  const [template, sections, pointRows] = await Promise.all([
+    queryOne("SELECT id, name, description, owner_user_id FROM templates WHERE id = ?", [templateId]),
+    query("SELECT id, name, weight, position FROM template_sections WHERE template_id = ? ORDER BY position, id", [templateId]),
+    query(
       "SELECT id, section_id, position, text, lib_key, form_key, types, rule, target FROM template_points WHERE template_id = ? ORDER BY position, id",
       [templateId]
-    )
-  ).map(parsePoint);
+    ),
+  ]);
+  if (!template) return null;
+  const points = pointRows.map(parsePoint);
   return { ...template, sections: sections.map((s) => ({ ...s, points: points.filter((p) => p.section_id === s.id) })) };
 }
 
@@ -30,8 +32,11 @@ export async function loadTemplate(templateId) {
 // which year it is from), with any
 // per-person weight/target overrides applied.
 export const loadUserKra = cache(async (userId, year) => {
-  let row = await queryOne("SELECT kra_year, template_id, overrides FROM user_kra WHERE user_id = ? AND kra_year = ?", [userId, year]);
-  row ??= await queryOne("SELECT kra_year, template_id, overrides FROM user_kra WHERE user_id = ? ORDER BY kra_year DESC LIMIT 1", [userId]);
+  // This year's row, or else the latest one, in a single query.
+  const row = await queryOne(
+    "SELECT kra_year, template_id, overrides FROM user_kra WHERE user_id = ? ORDER BY kra_year = ? DESC, kra_year DESC LIMIT 1",
+    [userId, year]
+  );
   if (!row) return null;
   const template = await loadTemplate(row.template_id);
   if (!template) return null;

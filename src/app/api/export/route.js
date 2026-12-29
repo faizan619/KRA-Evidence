@@ -63,8 +63,8 @@ export async function GET(request) {
   sum.columns = [{ width: 34 }, { width: 9 }, { width: 70 }, { width: 18 }, { width: 10 }, { width: 11 }, { width: 24 }];
   sum.getCell("A1").value = `KRA ${year} – ${subject.name}`;
   sum.getCell("A1").font = { bold: true, size: 16, color: { argb: NAVY }, name: "Arial" };
-  sum.getCell("A2").value = `Template: ${kra.name}`;
-  sum.getCell("A3").value = `KPI points covered: ${cov.done} of ${cov.total}   ·   Generated ${todayIso()}`;
+  sum.getCell("A2").value = `KPI points covered: ${cov.done} of ${cov.total}`;
+  sum.getCell("A3").value = `Generated ${todayIso()}`;
   for (const a of ["A2", "A3"]) sum.getCell(a).font = { color: { argb: "FF595959" }, name: "Arial", size: 10 };
   const gapped = entries.filter((e) => entryGaps(e.kind, e.data).length > 0).length;
   if (gapped) {
