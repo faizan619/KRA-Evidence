@@ -25,7 +25,7 @@ export default async function Overview() {
   const rows = await Promise.all(
     users.map(async (u) => {
       const kra = await loadUserKra(u.id, year);
-      const entries = kra ? await listEntries(u.id, year) : [];
+      const entries = kra ? await listEntries(u.id, year, { limit: null }) : [];
       const cov = kra ? coverage(kra, entries, today) : null;
       const missing = cov ? cov.sections.flatMap((s) => s.points).filter((p) => p.status.tone === "bad").length : 0;
       const last = entries[0]?.entry_date ?? null;

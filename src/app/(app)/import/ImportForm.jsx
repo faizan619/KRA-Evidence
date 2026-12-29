@@ -116,7 +116,7 @@ export default function ImportForm() {
               {done
                 ? "They're in your sheets now, and each one is in its edit history."
                 : problems
-                  ? `Nothing is imported until every row is OK. Fix the rows below in Excel, save, then press “Check again”.${report.ready ? ` ${plural(report.ready, "other row")} ${report.ready === 1 ? "is" : "are"} ready.` : ""}`
+                  ? `Nothing is imported until every row is OK. Fix the rows below in Excel, save the file, then choose it again here.${report.ready ? ` ${plural(report.ready, "other row")} ${report.ready === 1 ? "is" : "are"} ready.` : ""}`
                   : "Check the list, then confirm below."}
             </p>
           </div>

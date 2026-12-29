@@ -138,9 +138,9 @@ export default async function Dashboard({ searchParams }) {
   const start = Number(ctx.year.slice(0, 4));
   const prevYear = `${start - 1}-${String(start % 100).padStart(2, "0")}`;
   const [entries, allEntries, prevEntries, projects] = await Promise.all([
-    listEntries(subject.id, ctx.year, filters),
+    listEntries(subject.id, ctx.year, { ...filters, limit: null }),
     // The TL card always shows everything, whatever the filter.
-    filtered ? listEntries(subject.id, ctx.year) : null,
+    filtered ? listEntries(subject.id, ctx.year, { limit: null }) : null,
     listEntries(subject.id, prevYear, { limit: PREV_LIMIT }),
     projectsOf(subject.id),
   ]);

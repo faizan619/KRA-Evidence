@@ -24,7 +24,7 @@ export default async function AddPage({ searchParams }) {
   const date = (await searchParams)?.date;
   const dateQuery = typeof date === "string" && isRealDate(date) ? `?date=${date}` : "";
   const forms = allowedForms(kra.points);
-  const cov = coverage(kra, await listEntries(user.id, year), todayIso());
+  const cov = coverage(kra, await listEntries(user.id, year, { limit: null }), todayIso());
 
   // Per form: how many KPI points it feeds, and how many still need evidence.
   const info = Object.fromEntries(forms.map((key) => [key, { points: 0, needed: 0 }]));

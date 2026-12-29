@@ -12,6 +12,8 @@ export async function generateMetadata({ params }) {
 
 // ?from=<id> starts from a copy of that entry ("Duplicate").
 // ?date=YYYY-MM-DD pre-fills the main date (e.g. from the calendar's "+").
+// ?title=... pre-fills the entry's title field (e.g. a task name sent by the
+// Mindful desktop helper when a WorkMate task starts).
 export default async function NewEntryPage({ params, searchParams }) {
   const { kind } = await params;
   if (!isFormKey(kind)) notFound();
@@ -27,7 +29,11 @@ export default async function NewEntryPage({ params, searchParams }) {
   const typeField = FORMS[kind].typeField;
   if (copy && typeField && copy[typeField] && !types.includes(copy[typeField])) delete copy[typeField];
   if (copy && date) copy[FORMS[kind].dateField] = date;
-  const copyFailed = from != null && !copy;
+  const copyFailed = Boolean(from) && !copy;
+  const title = !copy && typeof query.title === "string" ? query.title.trim().slice(0, 500) : "";
+  const prefill = title ? duplicateData(kind, { [FORMS[kind].titleField]: title }, date ?? todayIso()) : null;
+  if (prefill && kind === "worklog") prefill.status = "In Progress";
+  if (prefill && date) prefill[FORMS[kind].dateField] = date;
   const addHref = date ? `/add?date=${date}` : "/add";
   return (
     <>
@@ -38,12 +44,13 @@ export default async function NewEntryPage({ params, searchParams }) {
       />
       {copyFailed && <p className="mb-4 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900">Couldn&apos;t copy that entry (it was deleted or belongs to another form). Starting a blank one.</p>}
       <EntryForm
-        key={copy ? `copy-${source.id}` : `new-${date ?? ""}`}
+        key={copy ? `copy-${source.id}` : `new-${date ?? ""}-${title}`}
         kind={kind}
         types={types}
         projects={await projectsOf(user.id)}
-        initial={copy}
+        initial={copy ?? prefill}
         copied={Boolean(copy)}
+        prefilled={Boolean(prefill)}
         year={year}
         defaultDate={date}
         cancelHref={copy ? `/entries/${kind}/${source.id}` : addHref}

@@ -16,10 +16,9 @@ const border = { style: "thin", color: { argb: "FFD9D9D9" } };
 const GAP_FILL = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFEF2F2" } }; // pale red: missing for the TL
 const asDate = (iso) => (iso ? new Date(`${iso}T00:00:00Z`) : null);
 
-// Text that Excel could read as a formula (=, +, -, @, tab, CR at the start)
-// gets a leading apostrophe, so it stays text even after editing or saving as
-// CSV. "- item" / "+ item" lists (sign followed by a space) are left alone.
-const safeText = (v) => (typeof v === "string" && /^(?:[=@\t\r]|[+-](?!\s|$))/.test(v) ? `'${v}` : v);
+// Text like "=1+1" is safe as it is: ExcelJS writes strings as text cells,
+// which Excel never runs as formulas (and no CSV is exported). Adding an
+// apostrophe would show up in the cell and break re-importing the file.
 
 function styleHeader(row) {
   row.height = 30;
@@ -80,7 +79,7 @@ export async function GET(request) {
     const first = r;
     for (const point of section.points) {
       const row = sum.getRow(r++);
-      row.values = [safeText(section.name), section.weight, safeText(point.text), point.form_key ? FORMS[point.form_key].label : "—", point.rule === "accepted" ? "" : point.status.count, point.rule === "count" ? point.status.withProof : "", point.status.label];
+      row.values = [section.name, section.weight, point.text, point.form_key ? FORMS[point.form_key].label : "—", point.rule === "accepted" ? "" : point.status.count, point.rule === "count" ? point.status.withProof : "", point.status.label];
       row.eachCell({ includeEmpty: true }, (cell, col) => {
         cell.font = { name: "Arial", size: 10 };
         cell.alignment = { vertical: "top", wrapText: true, horizontal: col === 2 || col === 5 || col === 6 ? "center" : "left" };
@@ -109,7 +108,7 @@ export async function GET(request) {
       for (const c of cols) {
         if (!c.field) continue;
         const v = e.data[c.key] ?? "";
-        values[c.key] = c.field.type === "date" ? asDate(v) : isHttpUrl(v) ? { text: v, hyperlink: v } : safeText(v);
+        values[c.key] = c.field.type === "date" ? asDate(v) : isHttpUrl(v) ? { text: v, hyperlink: v } : v;
       }
       if (key === "worklog") {
         const t = worklogTiming(e.data);
