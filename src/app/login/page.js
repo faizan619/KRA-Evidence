@@ -10,11 +10,11 @@ export default async function LoginPage({ searchParams }) {
   const next = safeNextPath(typeof raw === "string" ? raw : "");
   if (await getCurrentUser()) redirect(next ?? "/dashboard");
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-gradient-to-b from-brand to-brand-600 p-4">
+    <main className="flex min-h-dvh items-center justify-center bg-brand p-4">
       <div className="w-full max-w-sm">
         <div className="mb-6 flex flex-col items-center text-center text-white">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/icons/icon-192.png" alt="" width="64" height="64" className="mb-3 rounded-2xl shadow-lg" />
+          <img src="/icons/icon-192.png" alt="" width="64" height="64" className="mb-3 rounded-lg" />
           <h1 className="text-2xl font-bold">KRA Tracker</h1>
           <p className="text-sm text-white/75">Log your work. Keep the proof.</p>
         </div>

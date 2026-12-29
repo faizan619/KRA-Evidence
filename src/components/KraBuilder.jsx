@@ -169,8 +169,8 @@ export default function KraBuilder({ initial, presets = [], action, hidden = {},
   const saveLabel = pending ? "Saving…" : words.save;
   const messages = (
     <>
-      {state?.error && <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{state.error}</p>}
-      {state?.message && <p role="status" className="rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{state.message}</p>}
+      {state?.error && <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{state.error}</p>}
+      {state?.message && <p role="status" className="rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{state.message}</p>}
     </>
   );
 
@@ -197,7 +197,7 @@ export default function KraBuilder({ initial, presets = [], action, hidden = {},
                 <p className="label">Use a ready-made KRA</p>
                 <div className="grid gap-2 sm:grid-cols-2">
                   {presets.map((p) => (
-                    <button key={p.id} type="button" onClick={() => loadPreset(p)} className="rounded-xl border border-gray-200 p-3 text-left transition hover:border-brand hover:bg-brand-50/50 active:scale-[0.99]">
+                    <button key={p.id} type="button" onClick={() => loadPreset(p)} className="rounded-md border border-gray-200 p-3 text-left transition hover:border-brand hover:bg-brand-50/50">
                       <span className="block font-medium text-gray-900">{p.name}</span>
                       {p.description && <span className="mt-0.5 line-clamp-2 block text-xs text-gray-500">{p.description}</span>}
                       <span className="mt-2 block text-xs font-medium text-brand">
@@ -223,7 +223,7 @@ export default function KraBuilder({ initial, presets = [], action, hidden = {},
                 <button type="button" onClick={() => { addSection(); setStarting(false); }} className="btn-secondary">Start with an empty KRA</button>
               )}
             </div>
-            {note?.tone === "bad" && <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{note.text}</p>}
+            {note?.tone === "bad" && <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{note.text}</p>}
           </section>
         ) : (
           <>
@@ -235,7 +235,7 @@ export default function KraBuilder({ initial, presets = [], action, hidden = {},
             </div>
 
             {note && (
-              <p className={`rounded-xl px-3 py-2 text-sm ${note.tone === "bad" ? "bg-red-50 text-red-700" : note.tone === "warn" ? "bg-amber-50 text-amber-900" : "bg-emerald-50 text-emerald-800"}`}>{note.text}</p>
+              <p className={`rounded-md px-3 py-2 text-sm ${note.tone === "bad" ? "bg-red-50 text-red-700" : note.tone === "warn" ? "bg-amber-50 text-amber-900" : "bg-emerald-50 text-emerald-800"}`}>{note.text}</p>
             )}
 
             {mode === "preset" && (
@@ -410,7 +410,7 @@ export default function KraBuilder({ initial, presets = [], action, hidden = {},
           </div>
 
           {problems.length > 0 ? (
-            <div className="rounded-xl bg-amber-50 p-3">
+            <div className="rounded-md bg-amber-50 p-3">
               <p className="text-sm font-semibold text-amber-900">{problems.length} thing{problems.length === 1 ? "" : "s"} to fix</p>
               <ul className="mt-1.5 space-y-1">
                 {problems.slice(0, 5).map((pr, n) => (
@@ -422,11 +422,11 @@ export default function KraBuilder({ initial, presets = [], action, hidden = {},
               </ul>
             </div>
           ) : points.length > 0 ? (
-            <p className="rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-800">✓ Ready to save</p>
+            <p className="rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-800">✓ Ready to save</p>
           ) : null}
 
           {dropped.length > 0 && (
-            <p role="status" className="rounded-xl bg-amber-50 p-3 text-xs text-amber-900">
+            <p role="status" className="rounded-md bg-amber-50 p-3 text-xs text-amber-900">
               <b>Heads up:</b> {droppedText} this year {dropped.length === 1 ? "is" : "are"} in a form that&apos;s no longer in this KRA. They&apos;re kept and still show in a &ldquo;not in KRA&rdquo; sheet tab and the Excel file, but no longer count towards the KRA.
             </p>
           )}
@@ -454,7 +454,7 @@ export default function KraBuilder({ initial, presets = [], action, hidden = {},
 
       {/* Phones: Save stays in reach */}
       <div className="sticky bottom-20 z-10 lg:hidden">
-        <button className="btn-primary w-full py-3 shadow-lg shadow-brand/20" disabled={pending || points.length === 0}>
+        <button className="btn-primary w-full py-3" disabled={pending || points.length === 0}>
           {saveLabel}{problems.length > 0 && !pending ? ` · ${problems.length} to fix` : ""}
         </button>
       </div>

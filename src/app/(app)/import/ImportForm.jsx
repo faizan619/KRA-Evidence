@@ -93,14 +93,14 @@ export default function ImportForm() {
           onDrop={drop}
           className={`card flex cursor-pointer flex-col items-center gap-2 border-2 border-dashed px-4 py-8 text-center focus-within:ring-2 focus-within:ring-brand hover:border-brand hover:bg-brand-50/40 ${dragging ? "border-brand bg-brand-50/60" : "border-gray-300"} ${busy ? "pointer-events-none opacity-60" : ""}`}
         >
-          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand"><Icon name="upload" className="h-6 w-6" /></span>
+          <span className="flex h-12 w-12 items-center justify-center rounded-lg bg-brand-50 text-brand"><Icon name="upload" className="h-6 w-6" /></span>
           <span className="font-semibold text-gray-900">{dragging ? "Drop the file here" : file ? file.name : "Choose your KRA Excel file"}</span>
           <span className="text-xs text-gray-500">{busy === "check" ? "Checking…" : file ? "Tap to choose a different file, or drop one here" : ".xlsx, up to 5 MB. Tap to choose, or drop it here. Nothing is saved until you confirm."}</span>
           <input ref={input} type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onChange={pick} className="sr-only" />
         </label>
       )}
 
-      {error && <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+      {error && <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
 
       {report && (
         <section className="card overflow-hidden" role="status" aria-live="polite" aria-busy={Boolean(busy)}>

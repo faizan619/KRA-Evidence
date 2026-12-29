@@ -34,16 +34,16 @@ export default function EditUserForm({ user, isSelf, hasKra, ownKra = false, pre
       <fieldset disabled={isSelf}>
         <legend className="label">Access {isSelf && <span className="font-normal text-gray-400">(you can&apos;t change your own)</span>}</legend>
         <div className="grid gap-2 sm:grid-cols-2">
-          <label className="flex cursor-pointer items-start gap-2 rounded-xl border border-gray-200 p-3 text-sm has-[:checked]:border-brand has-[:checked]:bg-brand-50/60 has-[:disabled]:cursor-default has-[:disabled]:opacity-60">
+          <label className="flex cursor-pointer items-start gap-2 rounded-md border border-gray-200 p-3 text-sm has-[:checked]:border-brand has-[:checked]:bg-brand-50/60 has-[:disabled]:cursor-default has-[:disabled]:opacity-60">
             <input type="radio" name="role" value="staff" defaultChecked={role !== "admin"} className="mt-0.5" />
             <span><span className="block font-medium">Staff</span><span className="block text-xs text-gray-500">Logs their own KRA</span></span>
           </label>
-          <label className="flex cursor-pointer items-start gap-2 rounded-xl border border-gray-200 p-3 text-sm has-[:checked]:border-brand has-[:checked]:bg-brand-50/60 has-[:disabled]:cursor-default has-[:disabled]:opacity-60">
+          <label className="flex cursor-pointer items-start gap-2 rounded-md border border-gray-200 p-3 text-sm has-[:checked]:border-brand has-[:checked]:bg-brand-50/60 has-[:disabled]:cursor-default has-[:disabled]:opacity-60">
             <input type="radio" name="role" value="admin" defaultChecked={role === "admin"} className="mt-0.5" />
             <span><span className="block font-medium">Admin</span><span className="block text-xs text-gray-500">Also manages people and presets</span></span>
           </label>
         </div>
-        <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-xl border border-gray-200 p-3 text-sm">
+        <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-md border border-gray-200 p-3 text-sm">
           <input type="checkbox" name="is_active" defaultChecked={v.is_active ?? Boolean(user.is_active)} className="mt-0.5 h-4 w-4" />
           <span>
             <span className="block font-medium">Account active</span>

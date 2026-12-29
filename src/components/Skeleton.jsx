@@ -13,7 +13,7 @@ export function HeaderSkeleton({ action = false }) {
         <Bar className="h-7 w-48 md:h-8 md:w-64" />
         <Bar className="h-4 w-36" />
       </div>
-      {action && <Bar className="h-10 w-28 rounded-xl" />}
+      {action && <Bar className="h-10 w-28 rounded-md" />}
     </div>
   );
 }
@@ -51,12 +51,12 @@ export function FormSkeleton() {
         {Array.from({ length: 5 }, (_, i) => (
           <div key={i} className="space-y-2">
             <Bar className="h-4 w-28" />
-            <Bar className={`rounded-xl ${i === 2 ? "h-24" : "h-11"} w-full`} />
+            <Bar className={`rounded-md ${i === 2 ? "h-24" : "h-11"} w-full`} />
           </div>
         ))}
         <div className="flex gap-3 pt-2">
-          <Bar className="h-11 w-32 rounded-xl" />
-          <Bar className="h-11 w-24 rounded-xl" />
+          <Bar className="h-11 w-32 rounded-md" />
+          <Bar className="h-11 w-24 rounded-md" />
         </div>
       </div>
     </div>

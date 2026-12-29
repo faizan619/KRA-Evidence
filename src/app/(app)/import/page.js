@@ -20,7 +20,7 @@ export default async function ImportPage() {
         </a>
       </div>
       <ImportForm />
-      <div className="mt-5 rounded-xl bg-gray-50 px-4 py-3 text-xs text-gray-600">
+      <div className="mt-5 rounded-md bg-gray-50 px-4 py-3 text-xs text-gray-600">
         <p className="mb-1 font-semibold text-gray-700">How it works</p>
         <ul className="list-disc space-y-0.5 pl-4">
           <li>Easiest: fill in the template above, or a file you downloaded from a sheet here.</li>

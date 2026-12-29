@@ -18,7 +18,7 @@ const initials = (name) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w)
 function Row({ href, icon, title, hint, download = false }) {
   const body = (
     <>
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand"><Icon name={icon} /></span>
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-brand-50 text-brand"><Icon name={icon} /></span>
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-medium text-gray-900">{title}</span>
         {hint && <span className="block text-xs text-gray-500">{hint}</span>}
@@ -56,7 +56,7 @@ export default async function AccountPage({ searchParams }) {
       </section>
 
       {first && (
-        <section className="mb-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+        <section className="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
           <p className="font-semibold">Welcome! Two quick steps to get started:</p>
           <ol className="mt-2 space-y-1">
             <li><b>1.</b> Choose your own password below.</li>
@@ -78,7 +78,7 @@ export default async function AccountPage({ searchParams }) {
       <div className="grid gap-4 md:grid-cols-2">
         <details open={first} className="card group h-fit overflow-hidden">
           <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand"><Icon name="key" /></span>
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-brand-50 text-brand"><Icon name="key" /></span>
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-medium text-gray-900">{first ? "Set your password" : "Change password"}</span>
               <span className="block text-xs text-gray-500">Other devices are signed out when you change it</span>

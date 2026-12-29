@@ -26,11 +26,11 @@ export default function CreateUserForm({ presets }) {
       <fieldset>
         <legend className="label">Access</legend>
         <div className="grid gap-2 sm:grid-cols-2">
-          <label className="flex cursor-pointer items-start gap-2 rounded-xl border border-gray-200 p-3 text-sm has-[:checked]:border-brand has-[:checked]:bg-brand-50/60">
+          <label className="flex cursor-pointer items-start gap-2 rounded-md border border-gray-200 p-3 text-sm has-[:checked]:border-brand has-[:checked]:bg-brand-50/60">
             <input type="radio" name="role" value="staff" defaultChecked={v.role !== "admin"} className="mt-0.5" />
             <span><span className="block font-medium">Staff</span><span className="block text-xs text-gray-500">Logs their own KRA</span></span>
           </label>
-          <label className="flex cursor-pointer items-start gap-2 rounded-xl border border-gray-200 p-3 text-sm has-[:checked]:border-brand has-[:checked]:bg-brand-50/60">
+          <label className="flex cursor-pointer items-start gap-2 rounded-md border border-gray-200 p-3 text-sm has-[:checked]:border-brand has-[:checked]:bg-brand-50/60">
             <input type="radio" name="role" value="admin" defaultChecked={v.role === "admin"} className="mt-0.5" />
             <span><span className="block font-medium">Admin</span><span className="block text-xs text-gray-500">Also manages people and presets</span></span>
           </label>

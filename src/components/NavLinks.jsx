@@ -21,7 +21,7 @@ export function SideNav({ isAdmin }) {
     { href: "/admin/templates", label: "KRA presets", icon: "layers" },
   ];
   const link = (item) => (
-    <Link key={item.href} href={item.href} className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition ${isActive(pathname, item.href) ? "bg-white/15 text-white" : "text-white/75 hover:bg-white/10 hover:text-white"}`}>
+    <Link key={item.href} href={item.href} className={`flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition ${isActive(pathname, item.href) ? "bg-white/15 text-white" : "text-white/75 hover:bg-white/10 hover:text-white"}`}>
       <Icon name={item.icon} /> {item.label}
     </Link>
   );
@@ -55,7 +55,7 @@ export function BottomNav({ isAdmin }) {
           if (item.primary) {
             return (
               <li key={item.href} className="flex justify-center">
-                <Link href={item.href} aria-label="Add entry" className="-mt-5 flex h-14 w-14 items-center justify-center rounded-full bg-brand text-white shadow-lg shadow-brand/30 active:scale-95">
+                <Link href={item.href} aria-label="Add entry" className="-mt-5 flex h-14 w-14 items-center justify-center rounded-full bg-brand text-white active:scale-95">
                   <Icon name="plus" className="h-7 w-7" strokeWidth={2.5} />
                 </Link>
               </li>

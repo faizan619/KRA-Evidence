@@ -286,7 +286,7 @@ export default async function Dashboard({ searchParams }) {
   return (
     <>
       <PageHeader
-        title={viewingOther ? subject.name : `Hi, ${ctx.user.name.split(" ")[0]} 👋`}
+        title={viewingOther ? subject.name : `Hi, ${ctx.user.name.split(" ")[0]}`}
         subtitle={`KRA year ${ctx.year}${viewingOther ? " · read-only" : ""}`}
         actions={
           !viewingOther && (
@@ -333,9 +333,9 @@ export default async function Dashboard({ searchParams }) {
                 </>
               );
               return s.href ? (
-                <Link key={s.label} href={s.href} className="block rounded-xl bg-gray-50 px-3 py-2.5 hover:bg-gray-100">{inner}</Link>
+                <Link key={s.label} href={s.href} className="block rounded-md bg-gray-50 px-3 py-2.5 hover:bg-gray-100">{inner}</Link>
               ) : (
-                <div key={s.label} className="rounded-xl bg-gray-50 px-3 py-2.5">{inner}</div>
+                <div key={s.label} className="rounded-md bg-gray-50 px-3 py-2.5">{inner}</div>
               );
             })}
           </dl>
@@ -351,7 +351,7 @@ export default async function Dashboard({ searchParams }) {
           {todo.length > 0 && <span className="pill tone-muted">{todo.length}</span>}
         </div>
         {todo.length === 0 ? (
-          <p className="px-4 py-6 text-center text-sm text-gray-600">🎉 All caught up. Nothing needs attention right now.</p>
+          <p className="px-4 py-6 text-center text-sm text-gray-600">Nothing needs attention right now.</p>
         ) : (
           <ul className="divide-y divide-gray-100">
             {todo.slice(0, TODO_SHOWN).map((t, n) => <TodoRow key={n} t={t} readOnly={viewingOther} />)}

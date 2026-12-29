@@ -409,7 +409,7 @@ export default function SheetGrid({ kind, rows, total = rows.length, types, toda
             type="button"
             aria-pressed={missingOnly}
             onClick={() => setMissingOnly((v) => !v)}
-            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium text-red-800 ${missingOnly ? "border-red-500 bg-red-100" : "border-red-300 bg-red-50 hover:bg-red-100"}`}
+            className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium text-red-800 ${missingOnly ? "border-red-500 bg-red-100" : "border-red-300 bg-red-50 hover:bg-red-100"}`}
             title="Rows your TL can't validate yet"
           >
             <span className="h-2 w-2 rounded-full bg-red-600" /> Missing details · {gapRows}
@@ -577,7 +577,7 @@ export default function SheetGrid({ kind, rows, total = rows.length, types, toda
             aria-label={`Row ${menu.n} actions`}
             onKeyDown={(e) => e.key === "Escape" && setMenu(null)}
             style={{ top: menu.top, left: menu.left }}
-            className="fixed z-50 w-48 overflow-hidden rounded-xl border border-gray-200 bg-white py-1 text-sm text-gray-800 shadow-lg"
+            className="fixed z-50 w-48 overflow-hidden rounded-md border border-gray-200 bg-white py-1 text-sm text-gray-800 shadow-lg"
           >
             <Link role="menuitem" autoFocus href={`/entries/${kind}/${menu.id}`} className="flex items-center gap-2 px-3 py-2 hover:bg-gray-100 focus:bg-gray-100 focus:outline-none"><Icon name="list" className="h-4 w-4" /> Open</Link>
             {inKra && <Link role="menuitem" href={`/entries/${kind}/new?from=${menu.id}`} className="flex items-center gap-2 px-3 py-2 hover:bg-gray-100 focus:bg-gray-100 focus:outline-none"><Icon name="copy" className="h-4 w-4" /> Duplicate</Link>}
@@ -590,7 +590,7 @@ export default function SheetGrid({ kind, rows, total = rows.length, types, toda
       {/* Toasts */}
       <div className="pointer-events-none fixed top-4 right-4 left-4 z-50 flex flex-col items-end gap-2 sm:left-auto" aria-live="polite">
         {toasts.map((t) => (
-          <div key={t.id} role={t.tone === "bad" ? "alert" : "status"} className={`pointer-events-auto flex max-w-md items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium shadow-lg ${t.tone === "bad" ? "bg-red-600 text-white" : "bg-gray-900 text-white"}`}>
+          <div key={t.id} role={t.tone === "bad" ? "alert" : "status"} className={`pointer-events-auto flex max-w-md items-center gap-2 rounded-md px-4 py-2.5 text-sm font-medium shadow-lg ${t.tone === "bad" ? "bg-red-600 text-white" : "bg-gray-900 text-white"}`}>
             <span aria-hidden="true">{t.tone === "bad" ? "⚠" : "✓"}</span>
             <span>{t.text}</span>
             {t.actions.map((a) =>

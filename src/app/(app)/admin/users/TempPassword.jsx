@@ -23,7 +23,7 @@ export default function TempPassword({ message, password, name, email }) {
   }
 
   return (
-    <div role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">
+    <div role="status" className="rounded-md border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">
       <p>{message}</p>
       <code className="mt-2 block rounded-lg bg-white px-3 py-2 text-center font-mono text-lg tracking-wide select-all">{password}</code>
       <div className="mt-2 grid grid-cols-2 gap-2">

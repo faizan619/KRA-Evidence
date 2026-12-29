@@ -64,17 +64,17 @@ export default async function SheetPage({ params, searchParams }) {
       />
       <WaitingEntries />
       {saved && !summary && (
-        <p role="status" className="mb-3 flex items-center justify-between gap-3 rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+        <p role="status" className="mb-3 flex items-center justify-between gap-3 rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
           <span>✓ Saved.</span>
           {inKra && <Link href={`/entries/${kind}/new`} className="font-medium underline">Add another</Link>}
         </p>
       )}
 
       <div className="-mx-3 md:mx-0">
-        <div className="rounded-t-2xl bg-gray-100 md:rounded-t-2xl">
+        <div className="rounded-t-lg bg-gray-100 md:rounded-t-lg">
           <SheetTabs forms={forms} extra={extra} active={kind} counts={counts} />
         </div>
-        <div className="overflow-hidden border border-gray-200 bg-white shadow-sm md:rounded-b-2xl">
+        <div className="overflow-hidden border border-gray-200 bg-white shadow-sm md:rounded-b-lg">
           {summary ? (
             <SummarySheet cov={coverage(kra, rows, today)} kra={kra} year={year} name={user.name} today={today} />
           ) : (

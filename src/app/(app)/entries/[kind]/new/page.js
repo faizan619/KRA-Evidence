@@ -42,7 +42,7 @@ export default async function NewEntryPage({ params, searchParams }) {
         subtitle={FORMS[kind].hint}
         back={copy ? `/entries/${kind}/${source.id}` : addHref}
       />
-      {copyFailed && <p className="mb-4 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900">Couldn&apos;t copy that entry (it was deleted or belongs to another form). Starting a blank one.</p>}
+      {copyFailed && <p className="mb-4 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">Couldn&apos;t copy that entry (it was deleted or belongs to another form). Starting a blank one.</p>}
       <EntryForm
         key={copy ? `copy-${source.id}` : `new-${date ?? ""}-${title}`}
         kind={kind}

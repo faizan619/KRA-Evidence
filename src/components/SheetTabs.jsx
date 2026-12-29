@@ -17,7 +17,7 @@ export default function SheetTabs({ forms, extra = [], active, counts }) {
             href={`/entries/${t.key}`}
             aria-current={on ? "page" : undefined}
             title={t.off ? "Not in your KRA any more: old rows only" : undefined}
-            className={`relative flex shrink-0 items-center gap-2 rounded-t-xl px-4 py-2 text-sm whitespace-nowrap transition ${
+            className={`relative flex shrink-0 items-center gap-2 rounded-t-md px-4 py-2 text-sm whitespace-nowrap transition ${
               on ? "z-10 -mb-px border border-b-white border-gray-200 bg-white font-semibold text-gray-900" : "text-gray-600 hover:bg-white/60 hover:text-gray-900"
             } ${t.off && !on ? "italic opacity-70" : ""}`}
           >

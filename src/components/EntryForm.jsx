@@ -289,14 +289,14 @@ export default function EntryForm({
     <form onSubmit={submit} noValidate className="space-y-4">
       <div ref={topRef} className="scroll-mt-4" />
       {draftRestored && (
-        <p className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900">
+        <p className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
           <span>We kept what you typed last time.</span>
           <button type="button" onClick={startFresh} className="font-medium underline">Start fresh</button>
         </p>
       )}
-      {message && <p role="status" className={`rounded-xl px-3 py-2 text-sm ${tones[message.tone]}`}>{message.text}</p>}
+      {message && <p role="status" className={`rounded-md px-3 py-2 text-sm ${tones[message.tone]}`}>{message.text}</p>}
       {conflict && (
-        <div className="rounded-xl border border-red-200 bg-white px-3 py-3 text-sm" role="alert">
+        <div className="rounded-md border border-red-200 bg-white px-3 py-3 text-sm" role="alert">
           <p className="font-medium text-gray-900">What is saved now:</p>
           {conflictRows.length > 0 ? (
             <ul className="mt-1.5 space-y-1">
@@ -319,10 +319,10 @@ export default function EntryForm({
           </div>
         </div>
       )}
-      {copied && <p className="rounded-xl bg-blue-50 px-3 py-2 text-sm text-blue-800">Copied from an earlier entry. Dates, status and proof are reset: check them and Save.</p>}
-      {prefilled && <p className="rounded-xl bg-blue-50 px-3 py-2 text-sm text-blue-800">Started from your WorkMate task. Add the details and Save.</p>}
+      {copied && <p className="rounded-md bg-blue-50 px-3 py-2 text-sm text-blue-800">Copied from an earlier entry. Dates, status and proof are reset: check them and Save.</p>}
+      {prefilled && <p className="rounded-md bg-blue-50 px-3 py-2 text-sm text-blue-800">Started from your WorkMate task. Add the details and Save.</p>}
       {gaps.length > 0 && (
-        <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-900">
+        <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-900">
           <p className="font-medium">Your TL still needs {gaps.length === 1 ? "this" : `these ${gaps.length}`} to validate it:</p>
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             {gaps.map((g) => (
@@ -333,13 +333,13 @@ export default function EntryForm({
           </div>
         </div>
       )}
-      {hadGaps && gaps.length === 0 && <p className="rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-800">✓ Everything your TL needs is filled in. Save to finish.</p>}
+      {hadGaps && gaps.length === 0 && <p className="rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-800">✓ Everything your TL needs is filled in. Save to finish.</p>}
 
       <div className="card space-y-5 p-4 md:p-6">
         <div className="grid gap-5 md:grid-cols-2">{mainFields.map(renderField)}</div>
 
         {timing && (values.expected_end || values.actual_end) && (
-          <div className="flex flex-wrap items-center gap-2 rounded-xl bg-gray-50 px-3 py-2 text-xs">
+          <div className="flex flex-wrap items-center gap-2 rounded-md bg-gray-50 px-3 py-2 text-xs">
             {timing.planned != null && <span className="text-gray-600">Planned <b>{timing.planned}</b> working day{timing.planned === 1 ? "" : "s"}</span>}
             {timing.taken != null && <span className="text-gray-600">· Took <b>{timing.taken}</b></span>}
             {timing.onTime && <span className={`pill ${toneFor(timing.onTime)}`}>{timing.onTime}</span>}
@@ -364,8 +364,8 @@ export default function EntryForm({
         </div>
       )}
 
-      <div className="sticky bottom-20 z-10 flex flex-wrap items-center gap-2 rounded-2xl bg-[#f5f7fb]/90 py-1 backdrop-blur md:static md:bg-transparent md:p-0">
-        <button name="action" value="save" className="btn-primary flex-1 py-3 shadow-lg shadow-brand/20 md:flex-none md:px-8 md:shadow-none" disabled={saving}>
+      <div className="sticky bottom-20 z-10 flex flex-wrap items-center gap-2 rounded-lg bg-[#f5f7fb]/90 py-1 backdrop-blur md:static md:bg-transparent md:p-0">
+        <button name="action" value="save" className="btn-primary flex-1 py-3 md:flex-none md:px-8 md:shadow-none" disabled={saving}>
           {saving ? "Saving…" : entryId ? "Save changes" : "Save"}
         </button>
         {!entryId && (

@@ -22,7 +22,7 @@ export default async function AppLayout({ children }) {
           </Link>
           <SideNav isAdmin={isAdmin} />
           <div className="mt-auto space-y-2 border-t border-white/15 pt-4">
-            <a href="/api/export" className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-white/75 hover:bg-white/10 hover:text-white">
+            <a href="/api/export" className="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-white/75 hover:bg-white/10 hover:text-white">
               <Icon name="download" /> Download Excel
             </a>
             <p className="truncate px-3 text-xs text-white/60">{user.name}</p>

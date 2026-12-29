@@ -44,8 +44,8 @@ export default async function AddPage({ searchParams }) {
           const form = FORMS[key];
           const { points, needed } = info[key];
           return (
-            <Link key={key} href={`/entries/${key}/new${dateQuery}`} className="card group flex items-start gap-4 p-4 transition hover:border-gray-300 hover:shadow-md active:scale-[0.99]">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-lg font-bold text-white" style={{ background: form.color }}>
+            <Link key={key} href={`/entries/${key}/new${dateQuery}`} className="card group flex items-start gap-4 p-4 transition hover:border-gray-300">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg text-lg font-bold text-white" style={{ background: form.color }}>
                 {form.label[0]}
               </span>
               <span className="min-w-0 flex-1">

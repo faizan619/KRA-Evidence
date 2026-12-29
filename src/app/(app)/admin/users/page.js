@@ -67,7 +67,7 @@ export default async function UsersPage({ searchParams }) {
         {/* Add a person: first on phones, on the side on desktop */}
         <details open={allUsers.length <= 1} className="card group overflow-hidden lg:order-last" >
           <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand text-white"><Icon name="plus" /></span>
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-brand text-white"><Icon name="plus" /></span>
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-semibold text-gray-900">Add a person</span>
               <span className="block text-xs text-gray-500">They get a temporary password to log in with</span>

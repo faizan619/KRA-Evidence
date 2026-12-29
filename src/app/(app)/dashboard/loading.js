@@ -25,7 +25,7 @@ export default function Loading() {
                 <Bar className="h-4 w-1/2" />
                 <Bar className="h-3 w-1/3" />
               </div>
-              <Bar className="h-8 w-20 rounded-xl" />
+              <Bar className="h-8 w-20 rounded-md" />
             </div>
           ))}
         </div>

@@ -48,9 +48,9 @@ export default async function MyKraPage({ searchParams }) {
           subtitle={oldYear ? `Last year's KRA (${oldYear}), still in use in ${year}` : `KRA year ${year}`}
           back={self ? undefined : `/admin/users/${subject.id}`}
         />
-        {sp.saved && <p role="status" className="mb-4 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">✓ Saved. {self ? "Your" : "Their"} forms, dashboard and Excel now follow this KRA.</p>}
+        {sp.saved && <p role="status" className="mb-4 rounded-md bg-emerald-50 px-4 py-3 text-sm text-emerald-800">✓ Saved. {self ? "Your" : "Their"} forms, dashboard and Excel now follow this KRA.</p>}
         {oldYear && (
-          <p className="mb-4 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          <p className="mb-4 rounded-md bg-amber-50 px-4 py-3 text-sm text-amber-900">
             This KRA is from last year ({oldYear}). It still counts for {year}. If it changed, use Edit and save it for {year}.
           </p>
         )}

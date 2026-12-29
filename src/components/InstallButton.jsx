@@ -47,7 +47,7 @@ export default function InstallButton({ className = "" }) {
         <Icon name="install" /> Install app on this phone
       </button>
       {help && (
-        <p className="mt-2 rounded-xl bg-blue-50 p-3 text-sm text-blue-900">
+        <p className="mt-2 rounded-md bg-blue-50 p-3 text-sm text-blue-900">
           In Safari, tap <b>Share</b> (the square with an arrow), then <b>Add to Home Screen</b>.
         </p>
       )}

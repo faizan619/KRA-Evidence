@@ -85,7 +85,7 @@ export default async function Overview() {
           {sorted.map((r) => {
             const tone = toneOf(r.pct);
             return (
-              <div key={r.id} className="card flex flex-col overflow-hidden transition hover:shadow-md">
+              <div key={r.id} className="card flex flex-col overflow-hidden transition hover:border-gray-300">
                 <Link href={r.kra ? `/dashboard?user=${r.id}` : `/my-kra?user=${r.id}`} className="flex-1 p-4">
                   <div className="flex items-center gap-3">
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-50 text-sm font-bold text-brand">{initials(r.name)}</span>

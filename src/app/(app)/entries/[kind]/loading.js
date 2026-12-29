@@ -9,8 +9,8 @@ export default function Loading() {
       <div className="mb-3 flex items-center justify-between gap-3">
         <Bar className="h-7 w-40" />
         <div className="flex gap-2">
-          <Bar className="h-9 w-24 rounded-xl" />
-          <Bar className="h-9 w-24 rounded-xl" />
+          <Bar className="h-9 w-24 rounded-md" />
+          <Bar className="h-9 w-24 rounded-md" />
         </div>
       </div>
       <div className="mb-2 flex gap-1 overflow-hidden">
@@ -19,8 +19,8 @@ export default function Loading() {
         ))}
       </div>
       <div className="mb-2 flex gap-2">
-        <Bar className="h-9 w-56 rounded-xl" />
-        <Bar className="h-9 w-36 rounded-xl" />
+        <Bar className="h-9 w-56 rounded-md" />
+        <Bar className="h-9 w-36 rounded-md" />
       </div>
       <div className="overflow-hidden rounded-lg border border-gray-200 bg-white">
         <div className="grid border-b border-gray-200 bg-[#1f3864]/10" style={{ gridTemplateColumns: `48px repeat(${cols}, minmax(0, 1fr))` }}>

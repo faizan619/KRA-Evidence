@@ -43,8 +43,8 @@ export default async function EditPreset({ params, searchParams }) {
           </>
         }
       />
-      {sp?.inuse && <p className="mb-4 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">Someone is using this preset, so it can&apos;t be deleted. Move them to another KRA first (Users, then their name).</p>}
-      {sp?.saved && <p className="mb-4 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">✓ Preset created. People can now pick it under My KRA.</p>}
+      {sp?.inuse && <p className="mb-4 rounded-md bg-amber-50 px-4 py-3 text-sm text-amber-900">Someone is using this preset, so it can&apos;t be deleted. Move them to another KRA first (Users, then their name).</p>}
+      {sp?.saved && <p className="mb-4 rounded-md bg-emerald-50 px-4 py-3 text-sm text-emerald-800">✓ Preset created. People can now pick it under My KRA.</p>}
       {/* Remounts after a save that created new rows, so the editor gets their ids. */}
       <PresetEditor key={t.sections.map((x) => `${x.id}:${x.points.map((p) => p.id).join(".")}`).join("|")} initial={initial} id={t.id} />
     </>
