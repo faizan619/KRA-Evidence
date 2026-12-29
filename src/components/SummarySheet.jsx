@@ -13,7 +13,6 @@ export default function SummarySheet({ cov, kra, year, name, today }) {
     <div className="overflow-auto bg-white">
       <div className="px-4 pt-4 pb-3">
         <p className="text-lg font-bold text-[#1f3864]">KRA {year} – {name}</p>
-        <p className="text-xs text-gray-600">{kra.personal ? "Own KRA" : `Preset: ${kra.name}`}</p>
         <p className="text-xs text-gray-600">KPI points covered: <b>{cov.done} of {cov.total}</b> · as of {formatDate(today, { year: true })}</p>
       </div>
       <table className="border-separate border-spacing-0 text-xs text-gray-900">
