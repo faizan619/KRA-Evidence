@@ -54,6 +54,12 @@ export function entryGaps(kind, data = {}) {
     .map((r) => ({ key: r.key, label: r.label ?? form.fields.find((f) => f.key === r.key)?.label ?? r.key, why: r.why }));
 }
 
+// Fields the TL may ask for on this form (some only in certain cases, e.g.
+// Root cause only for issues). Used to mark those columns in the template.
+export function tlFields(kind) {
+  return [...new Set((RULES[kind] ?? []).map((r) => r.key))];
+}
+
 // True when the entry is missing its proof (any of the form's proof fields).
 // The one proof rule used by the TL card, the KPI coverage and the stats.
 export function missesProof(kind, data = {}) {

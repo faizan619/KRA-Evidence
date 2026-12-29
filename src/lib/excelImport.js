@@ -153,6 +153,21 @@ function explain(kind, key, message, value, types, typed = value) {
   return message;
 }
 
+// Tabs that are part of our own files but hold no entries.
+const HELPER_TABS = new Set(["howtofillthis", "summary", "lists", "instructions", "readme"]);
+// The tab name the import expects for each form (the form's label).
+export const sheetNameFor = (kind) => FORMS[kind].label;
+
+// Tabs with content whose name isn't a KRA form, so they are not imported.
+export function skippedSheets(wb) {
+  const out = [];
+  wb.eachSheet((ws) => {
+    const name = norm(ws.name);
+    if (!SHEETS[name] && !HELPER_TABS.has(name) && ws.state === "visible" && ws.actualRowCount > 0) out.push(ws.name);
+  });
+  return out;
+}
+
 // -> [{ kind, sheet, unknown: [header], headerMissing?, rows: [{ row, data, errors }] }]
 // data is cleaned (validateEntry) when errors is null.
 // points = the user's KPI points, which decide the allowed Type options.

@@ -132,6 +132,13 @@ export default function ImportForm() {
             </div>
           )}
 
+          {report.skipped?.length > 0 && (
+            <p className="border-b border-amber-100 bg-amber-50 px-4 py-2.5 text-xs text-amber-900">
+              <b>Skipped tabs:</b> {report.skipped.map((n) => `“${n}”`).join(", ")}. Their names aren&apos;t a KRA form, so nothing in them is imported.
+              Rename a tab to a form name (for example “Work Logs”), or copy its rows into the <a href="/api/import/template" download className="font-medium underline">template</a>.
+            </p>
+          )}
+
           <ul className="divide-y divide-gray-100">
             {report.sheets.map((s) => (
               <li key={s.sheet} className="px-4 py-3">

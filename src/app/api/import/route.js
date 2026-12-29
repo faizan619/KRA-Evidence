@@ -6,7 +6,7 @@ import { importEntries } from "@/server/entries";
 import { json, pool, query } from "@/server/db";
 import { FORMS, allowedForms, allowedTypes, kraYearOf, kraYearRange, todayIso, validateEntry } from "@/lib/forms";
 import { entryGaps } from "@/lib/gaps";
-import { describeErrors, fingerprint, looseKey, readWorkbook } from "@/lib/excelImport";
+import { describeErrors, fingerprint, looseKey, readWorkbook, sheetNameFor, skippedSheets } from "@/lib/excelImport";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -97,7 +97,12 @@ async function handle(request) {
   }
 
   const sheets = readWorkbook(wb, kra.points);
-  if (sheets.length === 0) return jsonError(422, "No KRA sheets found. The file needs tabs like “Work Logs” or “Code Review” with a header row.");
+  const skipped = skippedSheets(wb);
+  if (sheets.length === 0) {
+    const expected = forms.map((k) => `“${sheetNameFor(k)}”`).join(", ");
+    const found = skipped.length ? ` This file has ${skipped.map((n) => `“${n}”`).join(", ")}.` : "";
+    return jsonError(422, `No KRA sheets found. Name each tab after a form: ${expected}.${found} Or download the template from this page and copy your rows into it.`, { skipped });
+  }
   if (sheets.every((s) => s.headerMissing)) {
     const names = sheets.map((s) => `“${s.sheet}”`).join(", ");
     return jsonError(422, `Found ${names}, but no header row in the first 30 rows. The header needs column names like Project, Description and Start date.`);
@@ -176,6 +181,7 @@ async function handle(request) {
       notes: r.notes.slice(0, SHOW_PROBLEMS),
       noteCount: r.notes.length,
     })),
+    skipped,
     ...extra,
   });
 
