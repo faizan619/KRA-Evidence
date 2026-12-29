@@ -49,7 +49,8 @@ function readCell(raw, field) {
   if (v instanceof Date) return { value: isoOf(v) };
   if (typeof v === "number") return { value: type === "date" && isSerial(v) ? fromSerial(v) : String(v) };
   if (typeof v === "boolean") return { value: type === "link" ? null : v ? "Yes" : "No" };
-  if (typeof v === "string") return { value: v };
+  // Older exports put an apostrophe before formula-like text ('=1+1): drop it.
+  if (typeof v === "string") return { value: v.replace(/^'(?=[=+\-@\t\r])/, "") };
   if (typeof v !== "object") return { value: null };
 
   if ("error" in v) return { value: null, problem: `the cell shows ${v.error}. Type the value instead, or leave it empty` };

@@ -77,7 +77,7 @@ export function pointStatus(point, entries, today = todayIso()) {
       if (point.target === 0 && matched.length === 0) return { ...base, label: "OK", tone: "ok" };
       if (matched.length === 0) return { ...base, label: point.target ? `Need ${target}` : "No entries", tone: "bad" };
       if (matched.length < target) return { ...base, label: `Need ${target - matched.length} more`, tone: "warn" };
-      if (withProof < matched.length) return { ...base, label: `Add proof to ${matched.length - withProof}`, tone: "warn" };
+      if (withProof < matched.length) return { ...base, label: `Add proof or documentation to ${matched.length - withProof}`, tone: "warn" };
       return { ...base, label: "OK", tone: "ok" };
     }
   }
