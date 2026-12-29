@@ -17,7 +17,8 @@
     "icons": "node scripts/make-icons.mjs",
     "test:e2e": "node tests/e2e.mjs",
     "test:parser": "node --test tests/parser.test.mjs",
-    "migrate:library": "node scripts/migrate-library.mjs"
+    "migrate:library": "node scripts/migrate-library.mjs",
+    "db:copy-prod": "node scripts/copy-prod-to-local.mjs"
   },
   "dependencies": {
     "dotenv": "^18.0.10",

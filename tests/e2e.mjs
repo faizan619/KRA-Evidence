@@ -1,15 +1,15 @@
 // End-to-end test against a running server (creates and removes a test user):
 //   npm run test:e2e -- http://localhost:3100
-import "dotenv/config";
+import { args, dbOptions } from "../scripts/db-env.mjs";
 import mysql from "mysql2/promise";
 import ExcelJS from "exceljs";
 import { hashPassword } from "../src/server/password.js";
 
-const BASE = process.argv[2] ?? "http://localhost:3100";
+const BASE = args[0] ?? "http://localhost:3100";
 const results = [];
 const ok = (name, cond, extra = "") => { results.push([cond ? "PASS" : "FAIL", name, extra]); };
 
-const db = await mysql.createConnection({ uri: process.env.DATABASE_URL, ssl: { rejectUnauthorized: true }, timezone: "Z" });
+const db = await mysql.createConnection(dbOptions());
 const EMAIL = "e2e-test@example.invalid";
 const PASSWORD = "Test-password-123";
 

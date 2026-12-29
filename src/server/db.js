@@ -1,15 +1,21 @@
 import "server-only";
 import mysql from "mysql2/promise";
+import { dbTarget, sslFor } from "@/lib/dbTarget";
 
 // One shared pool (kept across hot reloads in dev). Always pass values as `?`
 // parameters; mysql2 escapes them.
 const globalForDb = globalThis;
 
-export const pool =
-  globalForDb.__kraPool ??
-  mysql.createPool({
+// A new pool is made when DATABASE_URL changes (e.g. after editing
+// .env.development.local while `next dev` runs).
+const reuse = globalForDb.__kraPool && globalForDb.__kraPoolUrl === process.env.DATABASE_URL;
+if (globalForDb.__kraPool && !reuse) globalForDb.__kraPool.end().catch(() => {});
+
+export const pool = reuse
+  ? globalForDb.__kraPool
+  : mysql.createPool({
     uri: process.env.DATABASE_URL,
-    ssl: { rejectUnauthorized: true },
+    ssl: sslFor(process.env.DATABASE_URL), // none for local MySQL, verified SSL for TiDB
     timezone: "Z",
     dateStrings: ["DATE"], // DATE columns come back as "yyyy-mm-dd"
     connectionLimit: 10,
@@ -29,7 +35,11 @@ export const pool =
     },
   });
 
-if (process.env.NODE_ENV !== "production") globalForDb.__kraPool = pool;
+if (process.env.NODE_ENV !== "production") {
+  if (!reuse) console.log(`[db] Using the ${dbTarget(process.env.DATABASE_URL).label}`);
+  globalForDb.__kraPool = pool;
+  globalForDb.__kraPoolUrl = process.env.DATABASE_URL;
+}
 
 const DEAD_CONNECTION = new Set(["ECONNRESET", "EPIPE", "PROTOCOL_CONNECTION_LOST", "ETIMEDOUT"]);
 
